@@ -16,6 +16,7 @@
     --green: #10b981;
     --orange: #f59e0b;
     --red: #ef4444;
+    --snow: #e0f2fe;
   }
   * {
     box-sizing: border-box;
@@ -28,10 +29,10 @@
     background-color: var(--bg-main);
     color: var(--text-main);
     min-height: 100vh;
-    padding: 12px;
+    padding: 10px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
   .header {
     display: flex;
@@ -40,10 +41,10 @@
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 14px;
-    padding: 10px 14px;
+    padding: 8px 12px;
   }
   .header h1 {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 800;
     color: var(--accent);
     display: flex;
@@ -56,7 +57,7 @@
     border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 6px 10px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 700;
     outline: none;
   }
@@ -64,18 +65,18 @@
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 14px;
-    padding: 10px;
+    padding: 8px;
     display: grid;
-    grid-template-columns: 1fr 1.2fr 0.9fr;
-    gap: 8px;
+    grid-template-columns: 0.9fr 1.25fr 0.95fr;
+    gap: 6px;
   }
   .input-group {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
   }
   .input-group label {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: var(--text-muted);
     font-weight: 700;
   }
@@ -84,8 +85,8 @@
     color: var(--text-main);
     border: 1px solid var(--border-color);
     border-radius: 10px;
-    padding: 8px 6px;
-    font-size: 0.85rem;
+    padding: 7px 4px;
+    font-size: 0.82rem;
     font-weight: 700;
     width: 100%;
     text-align: center;
@@ -96,8 +97,8 @@
     position: relative;
     background: #04070d;
     border: 1px solid var(--border-color);
-    border-radius: 16px;
-    height: 195px;
+    border-radius: 14px;
+    height: 155px;
     overflow: hidden;
   }
   canvas#windyCanvas {
@@ -107,93 +108,93 @@
   }
   .radar-overlay-top {
     position: absolute;
-    top: 8px;
-    right: 10px;
-    left: 10px;
+    top: 7px;
+    right: 8px;
+    left: 8px;
     display: flex;
     justify-content: space-between;
     pointer-events: none;
   }
   .radar-badge {
-    background: rgba(6, 9, 17, 0.82);
+    background: rgba(6, 9, 17, 0.84);
     border: 1px solid rgba(56, 189, 248, 0.35);
     backdrop-filter: blur(4px);
-    padding: 4px 10px;
+    padding: 3px 9px;
     border-radius: 20px;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     color: #e2e8f0;
   }
   .radar-legend {
     position: absolute;
-    bottom: 8px;
-    left: 10px;
-    right: 10px;
+    bottom: 7px;
+    left: 8px;
+    right: 8px;
     display: flex;
     align-items: center;
     gap: 6px;
-    background: rgba(6, 9, 17, 0.78);
-    padding: 4px 10px;
-    border-radius: 10px;
-    font-size: 0.68rem;
+    background: rgba(6, 9, 17, 0.8);
+    padding: 3px 9px;
+    border-radius: 9px;
+    font-size: 0.66rem;
     color: var(--text-muted);
   }
   .legend-bar {
     flex: 1;
-    height: 6px;
+    height: 5px;
     border-radius: 4px;
     background: linear-gradient(to left, #3b82f6, #10b981, #eab308, #f97316, #ef4444);
   }
-  /* Metrics Grid */
+  /* Metrics Grid: 3 rows x 2 cols */
   .metrics-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    gap: 7px;
   }
   .metric-card {
     background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 10px 12px;
+    border: 1.5px solid var(--border-color);
+    border-radius: 13px;
+    padding: 8px 10px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: border-color 0.3s ease;
+    transition: border-color 0.3s ease, background-color 0.3s ease;
   }
   .metric-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     color: var(--text-muted);
     font-weight: 700;
   }
   .metric-val {
-    font-size: 1.35rem;
+    font-size: 1.2rem;
     font-weight: 900;
-    margin: 4px 0 2px;
+    margin: 3px 0 1px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
   .metric-sub {
-    font-size: 0.75rem;
+    font-size: 0.71rem;
     font-weight: 700;
   }
   .compass-arrow {
     display: inline-block;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     transition: transform 0.5s ease;
   }
   /* Kashta Verdict Card */
   .verdict-card {
     background: var(--bg-card);
     border: 2px solid var(--green);
-    border-radius: 16px;
-    padding: 12px 14px;
+    border-radius: 14px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     transition: all 0.3s ease;
   }
   .verdict-top {
@@ -202,25 +203,25 @@
     align-items: center;
   }
   .verdict-title {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: var(--text-muted);
     font-weight: 700;
   }
   .verdict-status {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 900;
-    padding: 3px 12px;
-    border-radius: 10px;
+    padding: 3px 10px;
+    border-radius: 9px;
   }
   .verdict-desc {
-    font-size: 0.85rem;
-    line-height: 1.45;
+    font-size: 0.8rem;
+    line-height: 1.4;
     color: #e2e8f0;
     font-weight: 600;
   }
   .status-bar {
     text-align: center;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     color: var(--text-muted);
     margin-top: auto;
   }
@@ -236,6 +237,9 @@
       <option value="26.3260,43.9750">بريدة</option>
       <option value="26.0844,43.9936">عنيزة</option>
       <option value="27.5114,41.7208">حائل</option>
+      <option value="30.9753,41.0381">عرعر</option>
+      <option value="31.6777,38.6632">طريف</option>
+      <option value="28.3838,36.5550">تبوك</option>
       <option value="24.7136,46.6753">الرياض</option>
     </select>
   </div>
@@ -258,13 +262,13 @@
   <div class="radar-box">
     <canvas id="windyCanvas"></canvas>
     <div class="radar-overlay-top">
-      <span class="radar-badge" id="radarLayerBadge">طبقة الرياح والسحب الحية</span>
+      <span class="radar-badge" id="radarLayerBadge">طبقة الرياح والسحب والهطول</span>
       <span class="radar-badge" id="dataSourceBadge">جاري الاتصال...</span>
     </div>
     <div class="radar-legend">
       <span>هادئة</span>
       <div class="legend-bar"></div>
-      <span>عاصفة</span>
+      <span>عاصفة / غزيرة</span>
     </div>
   </div>
 
@@ -279,6 +283,18 @@
       <div class="metric-header"><span>الرياح واتجاهها</span><span>💨</span></div>
       <div class="metric-val"><span id="valWind">--</span> <span class="compass-arrow" id="windArrow">⬇</span></div>
       <div class="metric-sub" id="subWind">--</div>
+    </div>
+
+    <div class="metric-card" id="cardRain">
+      <div class="metric-header"><span>المطر ونسبته وشدته</span><span>🌧️</span></div>
+      <div class="metric-val" id="valRain">--%</div>
+      <div class="metric-sub" id="subRain">--</div>
+    </div>
+
+    <div class="metric-card" id="cardSnow">
+      <div class="metric-header"><span>حالة الثلوج</span><span>❄️</span></div>
+      <div class="metric-val" id="valSnow">--</div>
+      <div class="metric-sub" id="subSnow">--</div>
     </div>
 
     <div class="metric-card" id="cardHumidity">
@@ -315,6 +331,9 @@
   let currentWindSpeed = 12;
   let currentWindDir = 315;
   let currentCloudCover = 20;
+  let currentRainMm = 0;
+  let currentRainProb = 0;
+  let currentSnowCm = 0;
 
   // Populate hours
   for (let h = 0; h < 24; h++) {
@@ -352,7 +371,7 @@
     const badge = document.getElementById('dataSourceBadge');
     badge.textContent = 'جاري التحديث...';
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,wind_direction_10m&timezone=Asia%2FRiyadh&forecast_days=14`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,rain,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&timezone=Asia%2FRiyadh&forecast_days=14`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('Network error');
       weatherCache = await res.json();
@@ -385,8 +404,12 @@
     const clouds = Math.round(weatherCache.hourly.cloud_cover[idx]);
     const wind = Math.round(weatherCache.hourly.wind_speed_10m[idx]);
     const wDir = Math.round(weatherCache.hourly.wind_direction_10m[idx]);
+    const rainProb = Math.round(weatherCache.hourly.precipitation_probability?.[idx] ?? 0);
+    const rainMm = Number((weatherCache.hourly.rain?.[idx] ?? weatherCache.hourly.precipitation?.[idx] ?? 0).toFixed(1));
+    const snowCm = Number((weatherCache.hourly.snowfall?.[idx] ?? 0).toFixed(1));
+    const wCode = weatherCache.hourly.weather_code?.[idx] ?? 0;
 
-    applyUI(temp, hum, clouds, wind, wDir);
+    applyUI(temp, hum, clouds, wind, wDir, rainProb, rainMm, snowCm, wCode);
   }
 
   function renderFallbackWeather(outOfRange = false) {
@@ -403,15 +426,67 @@
     if (outOfRange) {
       document.getElementById('dataSourceBadge').textContent = 'تقدير موسمي (خارج 14 يوم)';
     }
-    applyUI(baseTemp, hum, clouds, wind, wDir);
+    applyUI(baseTemp, hum, clouds, wind, wDir, 0, 0, 0, 0);
   }
 
-  function applyUI(temp, hum, clouds, wind, wDir) {
+  function getRainIntensityInfo(rainMm, rainProb, wCode) {
+    const isThunder = [95, 96, 99].includes(wCode);
+    const isRainCode = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(wCode);
+
+    if (rainMm >= 7.5 || isThunder) {
+      return {
+        hasRain: true,
+        level: 'heavy',
+        label: isThunder ? 'عواصف رعدية وأمطار غزيرة' : 'مطر غزير (سيول محتملة)',
+        color: '#ef4444',
+        bg: 'rgba(239, 68, 68, 0.12)'
+      };
+    }
+    if (rainMm >= 2.0 || [63, 81].includes(wCode)) {
+      return {
+        hasRain: true,
+        level: 'moderate',
+        label: 'مطر متوسط',
+        color: '#f59e0b',
+        bg: 'rgba(245, 158, 11, 0.12)'
+      };
+    }
+    if (rainMm > 0 || isRainCode || rainProb >= 40) {
+      return {
+        hasRain: rainMm > 0 || isRainCode,
+        level: 'light',
+        label: rainMm > 0 ? 'مطر خفيف / رش' : 'فرصة أمطار واردة',
+        color: '#38bdf8',
+        bg: 'rgba(56, 189, 248, 0.12)'
+      };
+    }
+    if (rainProb >= 15) {
+      return {
+        hasRain: false,
+        level: 'low',
+        label: 'فرصة ضعيفة جداً',
+        color: '#10b981',
+        bg: 'transparent'
+      };
+    }
+    return {
+      hasRain: false,
+      level: 'none',
+      label: 'لا يوجد مطر',
+      color: '#10b981',
+      bg: 'transparent'
+    };
+  }
+
+  function applyUI(temp, hum, clouds, wind, wDir, rainProb, rainMm, snowCm, wCode) {
     currentWindSpeed = wind;
     currentWindDir = wDir;
     currentCloudCover = clouds;
+    currentRainMm = rainMm;
+    currentRainProb = rainProb;
+    currentSnowCm = snowCm;
 
-    // Temp styling
+    // 1. Temp styling
     const cardTemp = document.getElementById('cardTemp');
     const valTemp = document.getElementById('valTemp');
     const subTemp = document.getElementById('subTemp');
@@ -434,7 +509,7 @@
       subTemp.textContent = 'حار جداً غير مناسب';
     }
 
-    // Wind styling
+    // 2. Wind styling
     const cardWind = document.getElementById('cardWind');
     const valWind = document.getElementById('valWind');
     const subWind = document.getElementById('subWind');
@@ -456,7 +531,45 @@
       subWind.textContent = `${dirText} • قوية ومثيرة للغبار`;
     }
 
-    // Humidity styling
+    // 3. Rain styling (Presence, Probability %, Intensity mm/h)
+    const cardRain = document.getElementById('cardRain');
+    const valRain = document.getElementById('valRain');
+    const subRain = document.getElementById('subRain');
+    const rainInfo = getRainIntensityInfo(rainMm, rainProb, wCode);
+
+    cardRain.style.borderColor = rainInfo.color;
+    cardRain.style.backgroundColor = rainInfo.bg === 'transparent' ? 'var(--bg-card)' : rainInfo.bg;
+    valRain.style.color = rainInfo.color;
+    valRain.textContent = rainMm > 0 ? `${rainProb}% • ${rainMm} ملم` : `${rainProb}%`;
+    subRain.textContent = rainInfo.label;
+
+    // 4. Snow styling
+    const cardSnow = document.getElementById('cardSnow');
+    const valSnow = document.getElementById('valSnow');
+    const subSnow = document.getElementById('subSnow');
+    const isSnowCode = [71, 73, 75, 77, 85, 86].includes(wCode);
+
+    if (snowCm > 0 || isSnowCode) {
+      cardSnow.style.borderColor = '#e0f2fe';
+      cardSnow.style.backgroundColor = 'rgba(224, 242, 254, 0.14)';
+      valSnow.style.color = '#e0f2fe';
+      valSnow.textContent = snowCm > 0 ? `نعم • ${snowCm} سم` : 'نعم (تساقط ثلوج)';
+      subSnow.textContent = snowCm >= 2 ? 'ثلوج كثيفة وتراكم' : 'ثلوج خفيفة / صقيع';
+    } else if (temp <= 2 && rainProb >= 25) {
+      cardSnow.style.borderColor = '#38bdf8';
+      cardSnow.style.backgroundColor = 'rgba(56, 189, 248, 0.08)';
+      valSnow.style.color = '#38bdf8';
+      valSnow.textContent = 'احتمال صقيع';
+      subSnow.textContent = 'برودة قريبة من التجمد';
+    } else {
+      cardSnow.style.borderColor = '#243354';
+      cardSnow.style.backgroundColor = 'var(--bg-card)';
+      valSnow.style.color = '#94a3b8';
+      valSnow.textContent = 'لا يوجد ثلج';
+      subSnow.textContent = 'الأجواء خالية من الثلوج';
+    }
+
+    // 5. Humidity styling
     const cardHum = document.getElementById('cardHumidity');
     const valHum = document.getElementById('valHumidity');
     const subHum = document.getElementById('subHumidity');
@@ -471,7 +584,7 @@
       subHum.textContent = 'رطوبة مرتفعة / ندى';
     }
 
-    // Clouds styling
+    // 6. Clouds styling
     const cardClouds = document.getElementById('cardClouds');
     const valClouds = document.getElementById('valClouds');
     const subClouds = document.getElementById('subClouds');
@@ -490,35 +603,57 @@
       subClouds.textContent = 'غائم كلياً';
     }
 
-    // Kashta Verdict
+    // Radar badge update
+    const radarBadge = document.getElementById('radarLayerBadge');
+    if (snowCm > 0 || isSnowCode) {
+      radarBadge.textContent = 'طبقة الرياح والثلوج ❄️';
+    } else if (rainMm > 0 || rainProb >= 40) {
+      radarBadge.textContent = `طبقة الرياح والأمطار (${rainProb}%) 🌧️`;
+    } else {
+      radarBadge.textContent = 'طبقة الرياح والسحب الحية';
+    }
+
+    // 7. Kashta Verdict (integrating Rain & Snow)
     const vCard = document.getElementById('verdictCard');
     const vBadge = document.getElementById('verdictBadge');
     const vDesc = document.getElementById('verdictDesc');
 
-    if (wind > 28 || temp > 35 || temp < 4) {
+    if (snowCm > 0 || isSnowCode) {
+      vCard.style.borderColor = '#38bdf8';
+      vBadge.style.background = 'rgba(56, 189, 248, 0.2)';
+      vBadge.style.color = '#38bdf8';
+      vBadge.textContent = '❄️ أجواء ثلجية (تجهيز خاص)';
+      vDesc.textContent = `يوجد تساقط ثلوج (${snowCm} سم) وحرارة ${temp}°C؛ غير مناسب للكشتة العادية ويحتاج تجهيز شتوي ثقيل وسيارة دفع رباعي.`;
+    } else if (rainInfo.level === 'heavy' || wind > 28 || temp > 35 || temp < 4) {
       vCard.style.borderColor = '#ef4444';
       vBadge.style.background = 'rgba(239, 68, 68, 0.2)';
       vBadge.style.color = '#ef4444';
       vBadge.textContent = '❌ ما ينفع للكشتة';
-      if (wind > 28) {
+      if (rainInfo.level === 'heavy') {
+        vDesc.textContent = `تحذير: ${rainInfo.label} (${rainMm} ملم، نسبة ${rainProb}%)؛ ابتعد عن بطون الأودية والشعاب.`;
+      } else if (wind > 28) {
         vDesc.textContent = `الرياح ${dirText} قوية (${wind} كم/س) وتسبب غبار وتؤثر على شبة النار والطبخ.`;
       } else if (temp > 35) {
         vDesc.textContent = `درجة الحرارة مرتفعة (${temp}°C)، يفضل تأجيل الطلعة لما بعد العصر أو الليل.`;
       } else {
         vDesc.textContent = `برد قارس (${temp}°C)، يحتاج خيمة مبطنة وتجهيز شتوي ثقيل.`;
       }
-    } else if (wind > 18 || temp > 29 || temp < 9) {
+    } else if (rainInfo.level === 'moderate' || rainInfo.level === 'light' || wind > 18 || temp > 29 || temp < 9) {
       vCard.style.borderColor = '#f59e0b';
       vBadge.style.background = 'rgba(245, 158, 11, 0.2)';
       vBadge.style.color = '#f59e0b';
       vBadge.textContent = '⚠️ ينفع مع الانتباه';
-      vDesc.textContent = `الأجواء مقبولة (${temp}°C)، لكن الرياح ${dirText} بسرعة ${wind} كم/س؛ يُنصح باختيار مكان ذرا عن الهواء.`;
+      if (rainInfo.level === 'moderate' || rainInfo.level === 'light') {
+        vDesc.textContent = `توجد ${rainInfo.label} (نسبة ${rainProb}%${rainMm > 0 ? '، شدة ' + rainMm + ' ملم' : ''})؛ جهز الرواق والمظلة وابتعد عن مجاري السيول.`;
+      } else {
+        vDesc.textContent = `الأجواء مقبولة (${temp}°C)، لكن الرياح ${dirText} بسرعة ${wind} كم/س؛ يُنصح باختيار مكان ذرا عن الهواء.`;
+      }
     } else {
       vCard.style.borderColor = '#10b981';
       vBadge.style.background = 'rgba(16, 185, 129, 0.2)';
       vBadge.style.color = '#10b981';
       vBadge.textContent = '✅ ينفع ونص! جو كشتة';
-      vDesc.textContent = `أجواء مثالية: حرارة ${temp}°C، ورياح ${dirText} خفيفة (${wind} كم/س)، ونسبة سحب ${clouds}%. توكل على الله!`;
+      vDesc.textContent = `أجواء مثالية: حرارة ${temp}°C، رياح ${dirText} خفيفة (${wind} كم/س)، ولا توجد أمطار. توكل على الله!`;
     }
   }
 
@@ -526,11 +661,12 @@
   hourSelect.addEventListener('change', renderSelectedWeather);
   citySelect.addEventListener('change', fetchWeather);
 
-  // Windy-style Particle Animation
+  // Windy-style Particle + Rain + Snow Animation
   const canvas = document.getElementById('windyCanvas');
   const ctx = canvas.getContext('2d');
   let particles = [];
   let cloudsBlobs = [];
+  let precipDrops = [];
 
   function resizeCanvas() {
     canvas.width = canvas.offsetWidth;
@@ -540,11 +676,10 @@
 
   function initParticles() {
     particles = [];
-    for (let i = 0; i < 85; i++) {
+    for (let i = 0; i < 75; i++) {
       particles.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        len: 10 + Math.random() * 18,
         speedOffset: 0.7 + Math.random() * 0.6
       });
     }
@@ -553,7 +688,17 @@
       cloudsBlobs.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        r: 45 + Math.random() * 55
+        r: 40 + Math.random() * 50
+      });
+    }
+    precipDrops = [];
+    for (let k = 0; k < 65; k++) {
+      precipDrops.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        len: 7 + Math.random() * 9,
+        speed: 3 + Math.random() * 4,
+        r: 1.5 + Math.random() * 2
       });
     }
   }
@@ -566,10 +711,10 @@
   }
 
   function animateRadar() {
-    ctx.fillStyle = 'rgba(4, 7, 13, 0.28)';
+    ctx.fillStyle = 'rgba(4, 7, 13, 0.3)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Draw subtle map grid
+    // Subtle radar grid
     ctx.strokeStyle = 'rgba(36, 51, 84, 0.25)';
     ctx.lineWidth = 1;
     for (let gx = 0; gx < canvas.width; gx += 40) {
@@ -579,15 +724,14 @@
       ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
     }
 
-    // Wind vector (meteorological direction: wind blows FROM wDir)
     const rad = ((currentWindDir + 90) * Math.PI) / 180;
     const speedFactor = Math.max(0.6, currentWindSpeed / 8);
     const vx = Math.cos(rad) * speedFactor;
     const vy = Math.sin(rad) * speedFactor;
 
-    // Draw Cloud Layer if cloud cover > 10%
+    // Cloud layer
     if (currentCloudCover > 10) {
-      const alpha = Math.min(0.28, (currentCloudCover / 100) * 0.3);
+      const alpha = Math.min(0.28, (currentCloudCover / 100) * 0.32);
       cloudsBlobs.forEach(c => {
         c.x += vx * 0.25;
         c.y += vy * 0.25;
@@ -606,11 +750,10 @@
       });
     }
 
-    // Draw Windy Streamlines
+    // Wind streamlines
     ctx.strokeStyle = getWindColor(currentWindSpeed);
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.lineCap = 'round';
-
     particles.forEach(p => {
       const prevX = p.x;
       const prevY = p.y;
@@ -628,6 +771,45 @@
       if (p.y < 0) p.y = canvas.height;
     });
 
+    // Snow visual layer
+    if (currentSnowCm > 0) {
+      const activeFlakes = Math.min(precipDrops.length, Math.max(18, Math.round(currentSnowCm * 25)));
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
+      for (let i = 0; i < activeFlakes; i++) {
+        const s = precipDrops[i];
+        s.x += vx * 0.4 + Math.sin(s.y * 0.04) * 0.5;
+        s.y += 1.2 + (s.r * 0.3);
+        if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+        if (s.x > canvas.width) s.x = 0;
+        if (s.x < 0) s.x = canvas.width;
+
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (currentRainMm > 0 || currentRainProb >= 40) {
+      // Rain visual layer
+      const intensityScale = currentRainMm >= 7.5 ? 65 : (currentRainMm >= 2 ? 42 : 22);
+      ctx.strokeStyle = currentRainMm >= 7.5 ? 'rgba(239, 68, 68, 0.7)' : 'rgba(56, 189, 248, 0.75)';
+      ctx.lineWidth = 1.3;
+      for (let i = 0; i < intensityScale; i++) {
+        const d = precipDrops[i];
+        const prevX = d.x;
+        const prevY = d.y;
+        d.x += vx * 0.6;
+        d.y += d.speed + (currentRainMm * 0.4);
+
+        ctx.beginPath();
+        ctx.moveTo(prevX, prevY);
+        ctx.lineTo(d.x, d.y);
+        ctx.stroke();
+
+        if (d.y > canvas.height) { d.y = 0; d.x = Math.random() * canvas.width; }
+        if (d.x > canvas.width) d.x = 0;
+        if (d.x < 0) d.x = canvas.width;
+      }
+    }
+
     requestAnimationFrame(animateRadar);
   }
 
@@ -637,4 +819,4 @@
   fetchWeather();
 </script>
 </body>
-  </html>
+        </html>
