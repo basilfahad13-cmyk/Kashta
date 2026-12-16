@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>رادار الكشتة</title>
+<style>
+  :root {
+    --bg-main: #060911;
+    --bg-card: #0e1525;
+    --bg-card-inner: #151f36;
+    --border-color: #243354;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 10px 14px;
+  }
+  .header h1 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .location-select {
+    background: var(--bg-card-inner);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    outline: none;
+  }
+  .controls-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 0.9fr;
+    gap: 8px;
+  }
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .input-group label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .input-group input, .input-group select {
+    background: var(--bg-card-inner);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 8px 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    width: 100%;
+    text-align: center;
+    outline: none;
+  }
+  /* Windy Radar Canvas Box */
+  .radar-box {
+    position: relative;
+    background: #04070d;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    height: 195px;
+    overflow: hidden;
+  }
+  canvas#windyCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .radar-overlay-top {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    left: 10px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .radar-badge {
+    background: rgba(6, 9, 17, 0.82);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    backdrop-filter: blur(4px);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .radar-legend {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(6, 9, 17, 0.78);
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+  .legend-bar {
+    flex: 1;
+    height: 6px;
+    border-radius: 4px;
+    background: linear-gradient(to left, #3b82f6, #10b981, #eab308, #f97316, #ef4444);
+  }
+  /* Metrics Grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.3s ease;
+  }
+  .metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .metric-val {
+    font-size: 1.35rem;
+    font-weight: 900;
+    margin: 4px 0 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .metric-sub {
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .compass-arrow {
+    display: inline-block;
+    font-size: 1.1rem;
+    transition: transform 0.5s ease;
+  }
+  /* Kashta Verdict Card */
+  .verdict-card {
+    background: var(--bg-card);
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all 0.3s ease;
+  }
+  .verdict-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .verdict-title {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+  .verdict-status {
+    font-size: 1.15rem;
+    font-weight: 900;
+    padding: 3px 12px;
+    border-radius: 10px;
+  }
+  .verdict-desc {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+  .status-bar {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: auto;
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>⛺ رادار الكشتة</h1>
+    <select id="citySelect" class="location-select">
+      <option value="25.8694,43.4973">الرس</option>
+      <option value="26.1444,43.6594">البكيرية</option>
+      <option value="26.3260,43.9750">بريدة</option>
+      <option value="26.0844,43.9936">عنيزة</option>
+      <option value="27.5114,41.7208">حائل</option>
+      <option value="24.7136,46.6753">الرياض</option>
+    </select>
+  </div>
+
+  <div class="controls-card">
+    <div class="input-group">
+      <label>اليوم</label>
+      <input type="text" id="dayNameInput" readonly>
+    </div>
+    <div class="input-group">
+      <label>التاريخ</label>
+      <input type="date" id="dateInput">
+    </div>
+    <div class="input-group">
+      <label>الساعة</label>
+      <select id="hourSelect"></select>
+    </div>
+  </div>
+
+  <div class="radar-box">
+    <canvas id="windyCanvas"></canvas>
+    <div class="radar-overlay-top">
+      <span class="radar-badge" id="radarLayerBadge">طبقة الرياح والسحب الحية</span>
+      <span class="radar-badge" id="dataSourceBadge">جاري الاتصال...</span>
+    </div>
+    <div class="radar-legend">
+      <span>هادئة</span>
+      <div class="legend-bar"></div>
+      <span>عاصفة</span>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card" id="cardTemp">
+      <div class="metric-header"><span>درجة الحرارة</span><span>🌡️</span></div>
+      <div class="metric-val" id="valTemp">--°C</div>
+      <div class="metric-sub" id="subTemp">--</div>
+    </div>
+
+    <div class="metric-card" id="cardWind">
+      <div class="metric-header"><span>الرياح واتجاهها</span><span>💨</span></div>
+      <div class="metric-val"><span id="valWind">--</span> <span class="compass-arrow" id="windArrow">⬇</span></div>
+      <div class="metric-sub" id="subWind">--</div>
+    </div>
+
+    <div class="metric-card" id="cardHumidity">
+      <div class="metric-header"><span>الرطوبة النسبية</span><span>💧</span></div>
+      <div class="metric-val" id="valHumidity">--%</div>
+      <div class="metric-sub" id="subHumidity">--</div>
+    </div>
+
+    <div class="metric-card" id="cardClouds">
+      <div class="metric-header"><span>السحب والغيوم</span><span>☁️</span></div>
+      <div class="metric-val" id="valClouds">--%</div>
+      <div class="metric-sub" id="subClouds">--</div>
+    </div>
+  </div>
+
+  <div class="verdict-card" id="verdictCard">
+    <div class="verdict-top">
+      <span class="verdict-title">تقييم الأجواء للكشتة:</span>
+      <span class="verdict-status" id="verdictBadge">--</span>
+    </div>
+    <div class="verdict-desc" id="verdictDesc">اختر التاريخ والساعة لعرض حالة الطقس وتقييم الكشتة.</div>
+  </div>
+
+  <div class="status-bar" id="statusFooter">بيانات الطقس المباشرة عبر Open-Meteo (تحديث تلقائي)</div>
+
+<script>
+  const daysAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const dateInput = document.getElementById('dateInput');
+  const dayNameInput = document.getElementById('dayNameInput');
+  const hourSelect = document.getElementById('hourSelect');
+  const citySelect = document.getElementById('citySelect');
+
+  let weatherCache = null;
+  let currentWindSpeed = 12;
+  let currentWindDir = 315;
+  let currentCloudCover = 20;
+
+  // Populate hours
+  for (let h = 0; h < 24; h++) {
+    const opt = document.createElement('option');
+    const period = h < 12 ? 'ص' : 'م';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    opt.value = String(h).padStart(2, '0');
+    opt.textContent = `${h12}:00 ${period}`;
+    hourSelect.appendChild(opt);
+  }
+
+  // Initialize today
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  dateInput.value = `${yyyy}-${mm}-${dd}`;
+  hourSelect.value = String(now.getHours()).padStart(2, '0');
+
+  function updateDayName() {
+    if (!dateInput.value) return;
+    const parts = dateInput.value.split('-');
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    dayNameInput.value = daysAr[d.getDay()];
+  }
+
+  function getWindDirectionAr(deg) {
+    const dirs = ['شمالية', 'شمالية شرقية', 'شرقية', 'جنوبية شرقية', 'جنوبية', 'جنوبية غربية', 'غربية', 'شمالية غربية'];
+    const idx = Math.round(deg / 45) % 8;
+    return dirs[idx];
+  }
+
+  async function fetchWeather() {
+    const [lat, lon] = citySelect.value.split(',');
+    const badge = document.getElementById('dataSourceBadge');
+    badge.textContent = 'جاري التحديث...';
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,wind_direction_10m&timezone=Asia%2FRiyadh&forecast_days=14`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Network error');
+      weatherCache = await res.json();
+      badge.textContent = 'مباشر • Open-Meteo';
+      badge.style.color = '#10b981';
+      renderSelectedWeather();
+    } catch (e) {
+      badge.textContent = 'وضع المحاكاة (بدون نت)';
+      badge.style.color = '#f59e0b';
+      renderFallbackWeather();
+    }
+  }
+
+  function renderSelectedWeather() {
+    updateDayName();
+    if (!weatherCache || !weatherCache.hourly) {
+      renderFallbackWeather();
+      return;
+    }
+    const targetIso = `${dateInput.value}T${hourSelect.value}:00`;
+    const idx = weatherCache.hourly.time.indexOf(targetIso);
+
+    if (idx === -1) {
+      renderFallbackWeather(true);
+      return;
+    }
+
+    const temp = Math.round(weatherCache.hourly.temperature_2m[idx]);
+    const hum = Math.round(weatherCache.hourly.relative_humidity_2m[idx]);
+    const clouds = Math.round(weatherCache.hourly.cloud_cover[idx]);
+    const wind = Math.round(weatherCache.hourly.wind_speed_10m[idx]);
+    const wDir = Math.round(weatherCache.hourly.wind_direction_10m[idx]);
+
+    applyUI(temp, hum, clouds, wind, wDir);
+  }
+
+  function renderFallbackWeather(outOfRange = false) {
+    updateDayName();
+    const h = parseInt(hourSelect.value, 10);
+    const dParts = dateInput.value.split('-');
+    const month = parseInt(dParts[1] || '12', 10);
+    const isWinter = month >= 11 || month <= 3;
+    const baseTemp = isWinter ? (h >= 11 && h <= 16 ? 21 : 10) : (h >= 11 && h <= 16 ? 38 : 26);
+    const wind = (h >= 12 && h <= 17) ? 18 : 9;
+    const hum = isWinter ? 42 : 18;
+    const clouds = (h % 3 === 0) ? 35 : 10;
+    const wDir = 315;
+    if (outOfRange) {
+      document.getElementById('dataSourceBadge').textContent = 'تقدير موسمي (خارج 14 يوم)';
+    }
+    applyUI(baseTemp, hum, clouds, wind, wDir);
+  }
+
+  function applyUI(temp, hum, clouds, wind, wDir) {
+    currentWindSpeed = wind;
+    currentWindDir = wDir;
+    currentCloudCover = clouds;
+
+    // Temp styling
+    const cardTemp = document.getElementById('cardTemp');
+    const valTemp = document.getElementById('valTemp');
+    const subTemp = document.getElementById('subTemp');
+    valTemp.textContent = `${temp}°C`;
+    if (temp < 10) {
+      cardTemp.style.borderColor = '#38bdf8';
+      valTemp.style.color = '#38bdf8';
+      subTemp.textContent = 'أجواء باردة (جهز الحطب)';
+    } else if (temp <= 27) {
+      cardTemp.style.borderColor = '#10b981';
+      valTemp.style.color = '#10b981';
+      subTemp.textContent = 'حرارة معتدلة ومثالية';
+    } else if (temp <= 34) {
+      cardTemp.style.borderColor = '#f59e0b';
+      valTemp.style.color = '#f59e0b';
+      subTemp.textContent = 'مائل للحرارة نهاراً';
+    } else {
+      cardTemp.style.borderColor = '#ef4444';
+      valTemp.style.color = '#ef4444';
+      subTemp.textContent = 'حار جداً غير مناسب';
+    }
+
+    // Wind styling
+    const cardWind = document.getElementById('cardWind');
+    const valWind = document.getElementById('valWind');
+    const subWind = document.getElementById('subWind');
+    const arrow = document.getElementById('windArrow');
+    valWind.textContent = `${wind} كم/س`;
+    arrow.style.transform = `rotate(${wDir}deg)`;
+    const dirText = getWindDirectionAr(wDir);
+    if (wind <= 18) {
+      cardWind.style.borderColor = '#10b981';
+      valWind.style.color = '#10b981';
+      subWind.textContent = `${dirText} • خفيفة وممتازة`;
+    } else if (wind <= 28) {
+      cardWind.style.borderColor = '#f59e0b';
+      valWind.style.color = '#f59e0b';
+      subWind.textContent = `${dirText} • نشطة نسبياً`;
+    } else {
+      cardWind.style.borderColor = '#ef4444';
+      valWind.style.color = '#ef4444';
+      subWind.textContent = `${dirText} • قوية ومثيرة للغبار`;
+    }
+
+    // Humidity styling
+    const cardHum = document.getElementById('cardHumidity');
+    const valHum = document.getElementById('valHumidity');
+    const subHum = document.getElementById('subHumidity');
+    valHum.textContent = `${hum}%`;
+    if (hum <= 60) {
+      cardHum.style.borderColor = '#38bdf8';
+      valHum.style.color = '#38bdf8';
+      subHum.textContent = 'رطوبة مريحة';
+    } else {
+      cardHum.style.borderColor = '#f59e0b';
+      valHum.style.color = '#f59e0b';
+      subHum.textContent = 'رطوبة مرتفعة / ندى';
+    }
+
+    // Clouds styling
+    const cardClouds = document.getElementById('cardClouds');
+    const valClouds = document.getElementById('valClouds');
+    const subClouds = document.getElementById('subClouds');
+    valClouds.textContent = `${clouds}%`;
+    if (clouds < 20) {
+      cardClouds.style.borderColor = '#38bdf8';
+      valClouds.style.color = '#38bdf8';
+      subClouds.textContent = 'سماء صافية';
+    } else if (clouds <= 65) {
+      cardClouds.style.borderColor = '#10b981';
+      valClouds.style.color = '#10b981';
+      subClouds.textContent = 'غائم جزئياً (جو خيالي)';
+    } else {
+      cardClouds.style.borderColor = '#f59e0b';
+      valClouds.style.color = '#f59e0b';
+      subClouds.textContent = 'غائم كلياً';
+    }
+
+    // Kashta Verdict
+    const vCard = document.getElementById('verdictCard');
+    const vBadge = document.getElementById('verdictBadge');
+    const vDesc = document.getElementById('verdictDesc');
+
+    if (wind > 28 || temp > 35 || temp < 4) {
+      vCard.style.borderColor = '#ef4444';
+      vBadge.style.background = 'rgba(239, 68, 68, 0.2)';
+      vBadge.style.color = '#ef4444';
+      vBadge.textContent = '❌ ما ينفع للكشتة';
+      if (wind > 28) {
+        vDesc.textContent = `الرياح ${dirText} قوية (${wind} كم/س) وتسبب غبار وتؤثر على شبة النار والطبخ.`;
+      } else if (temp > 35) {
+        vDesc.textContent = `درجة الحرارة مرتفعة (${temp}°C)، يفضل تأجيل الطلعة لما بعد العصر أو الليل.`;
+      } else {
+        vDesc.textContent = `برد قارس (${temp}°C)، يحتاج خيمة مبطنة وتجهيز شتوي ثقيل.`;
+      }
+    } else if (wind > 18 || temp > 29 || temp < 9) {
+      vCard.style.borderColor = '#f59e0b';
+      vBadge.style.background = 'rgba(245, 158, 11, 0.2)';
+      vBadge.style.color = '#f59e0b';
+      vBadge.textContent = '⚠️ ينفع مع الانتباه';
+      vDesc.textContent = `الأجواء مقبولة (${temp}°C)، لكن الرياح ${dirText} بسرعة ${wind} كم/س؛ يُنصح باختيار مكان ذرا عن الهواء.`;
+    } else {
+      vCard.style.borderColor = '#10b981';
+      vBadge.style.background = 'rgba(16, 185, 129, 0.2)';
+      vBadge.style.color = '#10b981';
+      vBadge.textContent = '✅ ينفع ونص! جو كشتة';
+      vDesc.textContent = `أجواء مثالية: حرارة ${temp}°C، ورياح ${dirText} خفيفة (${wind} كم/س)، ونسبة سحب ${clouds}%. توكل على الله!`;
+    }
+  }
+
+  dateInput.addEventListener('change', renderSelectedWeather);
+  hourSelect.addEventListener('change', renderSelectedWeather);
+  citySelect.addEventListener('change', fetchWeather);
+
+  // Windy-style Particle Animation
+  const canvas = document.getElementById('windyCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let cloudsBlobs = [];
+
+  function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    initParticles();
+  }
+
+  function initParticles() {
+    particles = [];
+    for (let i = 0; i < 85; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        len: 10 + Math.random() * 18,
+        speedOffset: 0.7 + Math.random() * 0.6
+      });
+    }
+    cloudsBlobs = [];
+    for (let j = 0; j < 7; j++) {
+      cloudsBlobs.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 45 + Math.random() * 55
+      });
+    }
+  }
+
+  function getWindColor(speed) {
+    if (speed <= 12) return 'rgba(56, 189, 248, 0.75)';
+    if (speed <= 20) return 'rgba(16, 185, 129, 0.8)';
+    if (speed <= 28) return 'rgba(245, 158, 11, 0.85)';
+    return 'rgba(239, 68, 68, 0.9)';
+  }
+
+  function animateRadar() {
+    ctx.fillStyle = 'rgba(4, 7, 13, 0.28)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw subtle map grid
+    ctx.strokeStyle = 'rgba(36, 51, 84, 0.25)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < canvas.width; gx += 40) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+    }
+    for (let gy = 0; gy < canvas.height; gy += 40) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+    }
+
+    // Wind vector (meteorological direction: wind blows FROM wDir)
+    const rad = ((currentWindDir + 90) * Math.PI) / 180;
+    const speedFactor = Math.max(0.6, currentWindSpeed / 8);
+    const vx = Math.cos(rad) * speedFactor;
+    const vy = Math.sin(rad) * speedFactor;
+
+    // Draw Cloud Layer if cloud cover > 10%
+    if (currentCloudCover > 10) {
+      const alpha = Math.min(0.28, (currentCloudCover / 100) * 0.3);
+      cloudsBlobs.forEach(c => {
+        c.x += vx * 0.25;
+        c.y += vy * 0.25;
+        if (c.x > canvas.width + c.r) c.x = -c.r;
+        if (c.x < -c.r) c.x = canvas.width + c.r;
+        if (c.y > canvas.height + c.r) c.y = -c.r;
+        if (c.y < -c.r) c.y = canvas.height + c.r;
+
+        const grad = ctx.createRadialGradient(c.x, c.y, 5, c.x, c.y, c.r);
+        grad.addColorStop(0, `rgba(203, 213, 225, ${alpha})`);
+        grad.addColorStop(1, 'rgba(203, 213, 225, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // Draw Windy Streamlines
+    ctx.strokeStyle = getWindColor(currentWindSpeed);
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+
+    particles.forEach(p => {
+      const prevX = p.x;
+      const prevY = p.y;
+      p.x += vx * p.speedOffset;
+      p.y += vy * p.speedOffset;
+
+      ctx.beginPath();
+      ctx.moveTo(prevX, prevY);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+
+      if (p.x > canvas.width) p.x = 0;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.y > canvas.height) p.y = 0;
+      if (p.y < 0) p.y = canvas.height;
+    });
+
+    requestAnimationFrame(animateRadar);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  animateRadar();
+  fetchWeather();
+</script>
+</body>
+  </html>
