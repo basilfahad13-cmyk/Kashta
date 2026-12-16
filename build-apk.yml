@@ -36,16 +36,10 @@ jobs:
           npx cap init "رادار الكشتة" "com.kashta.radar" --web-dir www
           npx cap add android
 
-      - name: Apply Custom App Icon (if uploaded)
+      - name: Apply Custom App Icon
         run: |
-          ICON_FILE=""
-          for f in icon.png icon.jpg icon.jpeg; do
-            if [ -f "$f" ]; then
-              ICON_FILE="$f"
-              break
-            fi
-          done
-          if [ -n "$ICON_FILE" ]; then
+          ICON_FILE="1797391506486.jpg"
+          if [ -f "$ICON_FILE" ]; then
             echo "Found $ICON_FILE, updating launcher icons..."
             sudo apt-get update && sudo apt-get install -y imagemagick
             for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
