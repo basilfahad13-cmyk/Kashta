@@ -17,6 +17,7 @@
     --orange: #f59e0b;
     --red: #ef4444;
     --snow: #e0f2fe;
+    --purple: #a78bfa;
   }
   * {
     box-sizing: border-box;
@@ -61,7 +62,7 @@
     border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 5px 10px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
     color: #e2e8f0;
     max-width: 65%;
@@ -116,7 +117,7 @@
     background: #04070d;
     border: 1px solid var(--border-color);
     border-radius: 14px;
-    height: 155px;
+    height: 140px;
     overflow: hidden;
   }
   canvas#windyCanvas {
@@ -166,6 +167,97 @@
     height: 5px;
     border-radius: 4px;
     background: linear-gradient(to left, #3b82f6, #10b981, #eab308, #f97316, #ef4444);
+  }
+  /* Hourly Chart Card */
+  .chart-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .chart-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .chart-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    width: 100%;
+  }
+  .chart-tab {
+    background: var(--bg-card-inner);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 6px 2px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .chart-tab.active {
+    background: rgba(56, 189, 248, 0.2);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .chart-wrap {
+    position: relative;
+    height: 155px;
+    background: #060b16;
+    border: 1px solid #1b2844;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .chart-wrap.all-mode {
+    height: auto;
+    background: transparent;
+    border: none;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mini-chart-box {
+    background: #060b16;
+    border: 1px solid #1b2844;
+    border-radius: 10px;
+    padding: 6px 8px 4px;
+  }
+  .mini-chart-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+  .mini-canvas {
+    width: 100%;
+    height: 78px;
+    display: block;
+  }
+  canvas#historyChart {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .chart-note {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.67rem;
+    color: var(--text-muted);
+    font-weight: 700;
   }
   .metrics-grid {
     display: grid;
@@ -308,7 +400,7 @@
     <div class="loc-box">
       <div style="font-size:2.2rem;">📍</div>
       <h2>تحديد الموقع إلزامي</h2>
-      <p>يتطلب رادار الكشتة تشغيل خدمة الموقع (GPS) لتحديد إحداثياتك تلقائياً وعرض حالة الطقس والرياح والأمطار والثلوج لموقعك الفعلي.</p>
+      <p>يتطلب رادار الكشتة تشغيل خدمة الموقع (GPS) لتحديد إحداثياتك تلقائياً وعرض حالة الطقس والرياح والأمطار والثلوج والرطوبة لموقعك الفعلي.</p>
       <div class="loc-status" id="locGateStatus">جاري طلب إذن الموقع وتحديد الإحداثيات...</div>
       <button class="loc-btn" id="btnGrantLoc" type="button">تفعيل وتحديد موقعي الآن</button>
     </div>
@@ -347,6 +439,47 @@
       <span>هادئة</span>
       <div class="legend-bar"></div>
       <span>عاصفة / غزيرة</span>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-header">
+      <div class="chart-title">📈 تسلسل الساعات من 12:00 ص حتى الآن</div>
+    </div>
+    <div class="chart-tabs">
+      <button class="chart-tab active" data-mode="temp" type="button">الحرارة</button>
+      <button class="chart-tab" data-mode="wind" type="button">الرياح</button>
+      <button class="chart-tab" data-mode="rain" type="button">المطر</button>
+      <button class="chart-tab" data-mode="humidity" type="button">الرطوبة</button>
+      <button class="chart-tab" data-mode="all" type="button">الكل</button>
+    </div>
+
+    <div class="chart-wrap" id="singleChartWrap">
+      <canvas id="historyChart"></canvas>
+    </div>
+
+    <div class="chart-wrap all-mode" id="allChartsWrap" style="display:none;">
+      <div class="mini-chart-box">
+        <div class="mini-chart-label" style="color:#f59e0b;"><span>🌡️ الحرارة (°C)</span><span id="miniValTemp">--</span></div>
+        <canvas class="mini-canvas" id="miniTemp"></canvas>
+      </div>
+      <div class="mini-chart-box">
+        <div class="mini-chart-label" style="color:#10b981;"><span>💨 الرياح (كم/س)</span><span id="miniValWind">--</span></div>
+        <canvas class="mini-canvas" id="miniWind"></canvas>
+      </div>
+      <div class="mini-chart-box">
+        <div class="mini-chart-label" style="color:#38bdf8;"><span>🌧️ المطر</span><span id="miniValRain">--</span></div>
+        <canvas class="mini-canvas" id="miniRain"></canvas>
+      </div>
+      <div class="mini-chart-box">
+        <div class="mini-chart-label" style="color:#a78bfa;"><span>💧 الرطوبة (%)</span><span id="miniValHum">--</span></div>
+        <canvas class="mini-canvas" id="miniHum"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-note">
+      <span id="chartRangeLabel">من 12:00 ص إلى الساعة الحالية</span>
+      <span>النقطة المضيئة = الساعة المحددة</span>
     </div>
   </div>
 
@@ -396,7 +529,7 @@
     <div class="verdict-desc" id="verdictDesc">سيتم عرض التقييم فور تحديد موقعك تلقائياً.</div>
   </div>
 
-  <div class="status-bar" id="statusFooter">GPS مباشر + Open-Meteo (تحديد تلقائي بدون اختيار مدينة)</div>
+  <div class="status-bar" id="statusFooter">GPS مباشر + Open-Meteo + سجل تراكمي للساعات السابقة</div>
 
 <script>
   const daysAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -408,9 +541,14 @@
   const locationPill = document.getElementById('locationPill');
   const btnGrantLoc = document.getElementById('btnGrantLoc');
   const btnRefreshLoc = document.getElementById('btnRefreshLoc');
+  const chartTabs = document.querySelectorAll('.chart-tab');
+  const singleChartWrap = document.getElementById('singleChartWrap');
+  const allChartsWrap = document.getElementById('allChartsWrap');
 
   let userCoords = null;
   let weatherCache = null;
+  let chartMode = 'temp';
+  let currentSeries = [];
   let currentWindSpeed = 12;
   let currentWindDir = 315;
   let currentCloudCover = 20;
@@ -418,12 +556,16 @@
   let currentRainProb = 0;
   let currentSnowCm = 0;
 
-  for (let h = 0; h < 24; h++) {
-    const opt = document.createElement('option');
+  function formatHourAr(h) {
     const period = h < 12 ? 'ص' : 'م';
     const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:00 ${period}`;
+  }
+
+  for (let h = 0; h < 24; h++) {
+    const opt = document.createElement('option');
     opt.value = String(h).padStart(2, '0');
-    opt.textContent = `${h12}:00 ${period}`;
+    opt.textContent = formatHourAr(h);
     hourSelect.appendChild(opt);
   }
 
@@ -508,7 +650,7 @@
     const badge = document.getElementById('dataSourceBadge');
     badge.textContent = 'جاري التحديث...';
     try {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,rain,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&timezone=Asia%2FRiyadh&forecast_days=14`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,rain,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&timezone=Asia%2FRiyadh&past_days=2&forecast_days=14`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('Network error');
       weatherCache = await res.json();
@@ -522,8 +664,180 @@
     }
   }
 
+  function buildCumulativeSeries(selectedDate, selectedHour) {
+    const hNum = parseInt(selectedHour, 10);
+    const series = [];
+
+    if (weatherCache && weatherCache.hourly && Array.isArray(weatherCache.hourly.time)) {
+      const times = weatherCache.hourly.time;
+      for (let h = 0; h <= hNum; h++) {
+        const iso = `${selectedDate}T${String(h).padStart(2, '0')}:00`;
+        const idx = times.indexOf(iso);
+        if (idx !== -1) {
+          series.push({
+            h,
+            label: formatHourAr(h),
+            temp: Math.round(weatherCache.hourly.temperature_2m[idx]),
+            wind: Math.round(weatherCache.hourly.wind_speed_10m[idx]),
+            humidity: Math.round(weatherCache.hourly.relative_humidity_2m[idx]),
+            rain: Number((weatherCache.hourly.rain?.[idx] ?? weatherCache.hourly.precipitation?.[idx] ?? 0).toFixed(1)),
+            rainProb: Math.round(weatherCache.hourly.precipitation_probability?.[idx] ?? 0)
+          });
+        }
+      }
+    }
+
+    if (series.length === 0) {
+      const month = parseInt((selectedDate.split('-')[1]) || '12', 10);
+      const isWinter = month >= 11 || month <= 3;
+      for (let h = 0; h <= hNum; h++) {
+        const baseTemp = isWinter ? (h >= 11 && h <= 16 ? 21 : 10) : (h >= 11 && h <= 16 ? 38 : 26);
+        series.push({
+          h,
+          label: formatHourAr(h),
+          temp: baseTemp,
+          wind: (h >= 12 && h <= 17) ? 18 : 9,
+          humidity: isWinter ? 42 : 18,
+          rain: 0,
+          rainProb: 0
+        });
+      }
+    }
+
+    return series;
+  }
+
+  function drawSingleSeriesOnCanvas(canvasEl, mode, compact = false) {
+    if (!canvasEl || !currentSeries.length) return;
+    const ctx = canvasEl.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvasEl.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    canvasEl.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvasEl.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = rect.width;
+    const h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 12, padR = 12, padT = compact ? 14 : 22, padB = compact ? 18 : 24;
+    const plotW = Math.max(1, w - padL - padR);
+    const plotH = Math.max(1, h - padT - padB);
+
+    const hasRainMm = currentSeries.some(x => x.rain > 0);
+    const values = currentSeries.map(item => {
+      if (mode === 'wind') return item.wind;
+      if (mode === 'rain') return hasRainMm ? item.rain : item.rainProb;
+      if (mode === 'humidity') return item.humidity;
+      return item.temp;
+    });
+
+    const minVal = (mode === 'rain' || mode === 'humidity') ? 0 : Math.min(...values) - 2;
+    const maxVal = mode === 'humidity'
+      ? 100
+      : Math.max(...values, mode === 'rain' ? (hasRainMm ? 5 : 20) : minVal + 5) + 2;
+
+    const palette = {
+      temp: { stroke: '#f59e0b', fill: 'rgba(245,158,11,0.32)', unit: '°' },
+      wind: { stroke: '#10b981', fill: 'rgba(16,185,129,0.32)', unit: ' كم/س' },
+      rain: { stroke: '#38bdf8', fill: 'rgba(56,189,248,0.32)', unit: hasRainMm ? ' ملم' : '%' },
+      humidity: { stroke: '#a78bfa', fill: 'rgba(167,139,250,0.32)', unit: '%' }
+    };
+    const cfg = palette[mode] || palette.temp;
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1;
+    const gridLines = compact ? 2 : 3;
+    for (let g = 0; g <= gridLines; g++) {
+      const gy = padT + (plotH * g) / gridLines;
+      ctx.beginPath();
+      ctx.moveTo(padL, gy);
+      ctx.lineTo(w - padR, gy);
+      ctx.stroke();
+    }
+
+    const pts = currentSeries.map((item, i) => {
+      const x = currentSeries.length === 1
+        ? padL + plotW / 2
+        : padL + (i / (currentSeries.length - 1)) * plotW;
+      const ratio = (values[i] - minVal) / (maxVal - minVal || 1);
+      const y = padT + plotH - ratio * plotH;
+      return { x, y, val: values[i], item };
+    });
+
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+    grad.addColorStop(0, cfg.fill);
+    grad.addColorStop(1, 'rgba(6,11,22,0.02)');
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, padT + plotH);
+    pts.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(pts[pts.length - 1].x, padT + plotH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.strokeStyle = cfg.stroke;
+    ctx.lineWidth = compact ? 1.8 : 2.2;
+    ctx.stroke();
+
+    pts.forEach((p, idx) => {
+      const isLast = idx === pts.length - 1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, isLast ? (compact ? 3.8 : 5) : (compact ? 1.8 : 2.5), 0, Math.PI * 2);
+      ctx.fillStyle = isLast ? '#ffffff' : cfg.stroke;
+      ctx.fill();
+      if (isLast) {
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = cfg.stroke;
+        ctx.stroke();
+      }
+
+      const showLabel = isLast || idx === 0 || pts.length <= (compact ? 6 : 8) || idx % Math.ceil(pts.length / (compact ? 4 : 5)) === 0;
+      if (showLabel) {
+        ctx.fillStyle = isLast ? '#f8fafc' : '#94a3b8';
+        ctx.font = compact ? 'bold 8.5px system-ui, sans-serif' : 'bold 9.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${p.val}${cfg.unit}`, p.x, Math.max(10, p.y - 6));
+        ctx.fillText(`${String(p.item.h).padStart(2, '0')}:00`, p.x, h - 4);
+      }
+    });
+  }
+
+  function drawHistoryChart() {
+    const selectedHour = parseInt(hourSelect.value, 10);
+    document.getElementById('chartRangeLabel').textContent =
+      `من 12:00 ص إلى ${formatHourAr(selectedHour)} (${currentSeries.length} ساعات)`;
+
+    if (chartMode === 'all') {
+      singleChartWrap.style.display = 'none';
+      allChartsWrap.style.display = 'flex';
+      const last = currentSeries[currentSeries.length - 1];
+      if (last) {
+        document.getElementById('miniValTemp').textContent = `${last.temp}°C`;
+        document.getElementById('miniValWind').textContent = `${last.wind} كم/س`;
+        document.getElementById('miniValRain').textContent = last.rain > 0 ? `${last.rain} ملم` : `${last.rainProb}%`;
+        document.getElementById('miniValHum').textContent = `${last.humidity}%`;
+      }
+      drawSingleSeriesOnCanvas(document.getElementById('miniTemp'), 'temp', true);
+      drawSingleSeriesOnCanvas(document.getElementById('miniWind'), 'wind', true);
+      drawSingleSeriesOnCanvas(document.getElementById('miniRain'), 'rain', true);
+      drawSingleSeriesOnCanvas(document.getElementById('miniHum'), 'humidity', true);
+    } else {
+      singleChartWrap.style.display = 'block';
+      allChartsWrap.style.display = 'none';
+      drawSingleSeriesOnCanvas(document.getElementById('historyChart'), chartMode, false);
+    }
+  }
+
   function renderSelectedWeather() {
     updateDayName();
+    currentSeries = buildCumulativeSeries(dateInput.value, hourSelect.value);
+    drawHistoryChart();
+
     if (!weatherCache || !weatherCache.hourly) {
       renderFallbackWeather();
       return;
@@ -552,8 +866,7 @@
   function renderFallbackWeather(outOfRange = false) {
     updateDayName();
     const h = parseInt(hourSelect.value, 10);
-    const dParts = dateInput.value.split('-');
-    const month = parseInt(dParts[1] || '12', 10);
+    const month = parseInt((dateInput.value.split('-')[1]) || '12', 10);
     const isWinter = month >= 11 || month <= 3;
     const baseTemp = isWinter ? (h >= 11 && h <= 16 ? 21 : 10) : (h >= 11 && h <= 16 ? 38 : 26);
     const wind = (h >= 12 && h <= 17) ? 18 : 9;
@@ -571,48 +884,18 @@
     const isRainCode = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(wCode);
 
     if (rainMm >= 7.5 || isThunder) {
-      return {
-        hasRain: true,
-        level: 'heavy',
-        label: isThunder ? 'عواصف رعدية وأمطار غزيرة' : 'مطر غزير (سيول محتملة)',
-        color: '#ef4444',
-        bg: 'rgba(239, 68, 68, 0.12)'
-      };
+      return { hasRain: true, level: 'heavy', label: isThunder ? 'عواصف رعدية وأمطار غزيرة' : 'مطر غزير (سيول محتملة)', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.12)' };
     }
     if (rainMm >= 2.0 || [63, 81].includes(wCode)) {
-      return {
-        hasRain: true,
-        level: 'moderate',
-        label: 'مطر متوسط',
-        color: '#f59e0b',
-        bg: 'rgba(245, 158, 11, 0.12)'
-      };
+      return { hasRain: true, level: 'moderate', label: 'مطر متوسط', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' };
     }
     if (rainMm > 0 || isRainCode || rainProb >= 40) {
-      return {
-        hasRain: rainMm > 0 || isRainCode,
-        level: 'light',
-        label: rainMm > 0 ? 'مطر خفيف / رش' : 'فرصة أمطار واردة',
-        color: '#38bdf8',
-        bg: 'rgba(56, 189, 248, 0.12)'
-      };
+      return { hasRain: rainMm > 0 || isRainCode, level: 'light', label: rainMm > 0 ? 'مطر خفيف / رش' : 'فرصة أمطار واردة', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.12)' };
     }
     if (rainProb >= 15) {
-      return {
-        hasRain: false,
-        level: 'low',
-        label: 'فرصة ضعيفة جداً',
-        color: '#10b981',
-        bg: 'transparent'
-      };
+      return { hasRain: false, level: 'low', label: 'فرصة ضعيفة جداً', color: '#10b981', bg: 'transparent' };
     }
-    return {
-      hasRain: false,
-      level: 'none',
-      label: 'لا يوجد مطر',
-      color: '#10b981',
-      bg: 'transparent'
-    };
+    return { hasRain: false, level: 'none', label: 'لا يوجد مطر', color: '#10b981', bg: 'transparent' };
   }
 
   function applyUI(temp, hum, clouds, wind, wDir, rainProb, rainMm, snowCm, wCode) {
@@ -627,23 +910,10 @@
     const valTemp = document.getElementById('valTemp');
     const subTemp = document.getElementById('subTemp');
     valTemp.textContent = `${temp}°C`;
-    if (temp < 10) {
-      cardTemp.style.borderColor = '#38bdf8';
-      valTemp.style.color = '#38bdf8';
-      subTemp.textContent = 'أجواء باردة (جهز الحطب)';
-    } else if (temp <= 27) {
-      cardTemp.style.borderColor = '#10b981';
-      valTemp.style.color = '#10b981';
-      subTemp.textContent = 'حرارة معتدلة ومثالية';
-    } else if (temp <= 34) {
-      cardTemp.style.borderColor = '#f59e0b';
-      valTemp.style.color = '#f59e0b';
-      subTemp.textContent = 'مائل للحرارة نهاراً';
-    } else {
-      cardTemp.style.borderColor = '#ef4444';
-      valTemp.style.color = '#ef4444';
-      subTemp.textContent = 'حار جداً غير مناسب';
-    }
+    if (temp < 10) { cardTemp.style.borderColor = '#38bdf8'; valTemp.style.color = '#38bdf8'; subTemp.textContent = 'أجواء باردة (جهز الحطب)'; }
+    else if (temp <= 27) { cardTemp.style.borderColor = '#10b981'; valTemp.style.color = '#10b981'; subTemp.textContent = 'حرارة معتدلة ومثالية'; }
+    else if (temp <= 34) { cardTemp.style.borderColor = '#f59e0b'; valTemp.style.color = '#f59e0b'; subTemp.textContent = 'مائل للحرارة نهاراً'; }
+    else { cardTemp.style.borderColor = '#ef4444'; valTemp.style.color = '#ef4444'; subTemp.textContent = 'حار جداً غير مناسب'; }
 
     const cardWind = document.getElementById('cardWind');
     const valWind = document.getElementById('valWind');
@@ -652,19 +922,9 @@
     valWind.textContent = `${wind} كم/س`;
     arrow.style.transform = `rotate(${wDir}deg)`;
     const dirText = getWindDirectionAr(wDir);
-    if (wind <= 18) {
-      cardWind.style.borderColor = '#10b981';
-      valWind.style.color = '#10b981';
-      subWind.textContent = `${dirText} • خفيفة وممتازة`;
-    } else if (wind <= 28) {
-      cardWind.style.borderColor = '#f59e0b';
-      valWind.style.color = '#f59e0b';
-      subWind.textContent = `${dirText} • نشطة نسبياً`;
-    } else {
-      cardWind.style.borderColor = '#ef4444';
-      valWind.style.color = '#ef4444';
-      subWind.textContent = `${dirText} • قوية ومثيرة للغبار`;
-    }
+    if (wind <= 18) { cardWind.style.borderColor = '#10b981'; valWind.style.color = '#10b981'; subWind.textContent = `${dirText} • خفيفة وممتازة`; }
+    else if (wind <= 28) { cardWind.style.borderColor = '#f59e0b'; valWind.style.color = '#f59e0b'; subWind.textContent = `${dirText} • نشطة نسبياً`; }
+    else { cardWind.style.borderColor = '#ef4444'; valWind.style.color = '#ef4444'; subWind.textContent = `${dirText} • قوية ومثيرة للغبار`; }
 
     const cardRain = document.getElementById('cardRain');
     const valRain = document.getElementById('valRain');
@@ -681,108 +941,73 @@
     const subSnow = document.getElementById('subSnow');
     const isSnowCode = [71, 73, 75, 77, 85, 86].includes(wCode);
     if (snowCm > 0 || isSnowCode) {
-      cardSnow.style.borderColor = '#e0f2fe';
-      cardSnow.style.backgroundColor = 'rgba(224, 242, 254, 0.14)';
-      valSnow.style.color = '#e0f2fe';
-      valSnow.textContent = snowCm > 0 ? `نعم • ${snowCm} سم` : 'نعم (تساقط ثلوج)';
+      cardSnow.style.borderColor = '#e0f2fe'; cardSnow.style.backgroundColor = 'rgba(224, 242, 254, 0.14)';
+      valSnow.style.color = '#e0f2fe'; valSnow.textContent = snowCm > 0 ? `نعم • ${snowCm} سم` : 'نعم (تساقط ثلوج)';
       subSnow.textContent = snowCm >= 2 ? 'ثلوج كثيفة وتراكم' : 'ثلوج خفيفة / صقيع';
     } else if (temp <= 2 && rainProb >= 25) {
-      cardSnow.style.borderColor = '#38bdf8';
-      cardSnow.style.backgroundColor = 'rgba(56, 189, 248, 0.08)';
-      valSnow.style.color = '#38bdf8';
-      valSnow.textContent = 'احتمال صقيع';
-      subSnow.textContent = 'برودة قريبة من التجمد';
+      cardSnow.style.borderColor = '#38bdf8'; cardSnow.style.backgroundColor = 'rgba(56, 189, 248, 0.08)';
+      valSnow.style.color = '#38bdf8'; valSnow.textContent = 'احتمال صقيع'; subSnow.textContent = 'برودة قريبة من التجمد';
     } else {
-      cardSnow.style.borderColor = '#243354';
-      cardSnow.style.backgroundColor = 'var(--bg-card)';
-      valSnow.style.color = '#94a3b8';
-      valSnow.textContent = 'لا يوجد ثلج';
-      subSnow.textContent = 'الأجواء خالية من الثلوج';
+      cardSnow.style.borderColor = '#243354'; cardSnow.style.backgroundColor = 'var(--bg-card)';
+      valSnow.style.color = '#94a3b8'; valSnow.textContent = 'لا يوجد ثلج'; subSnow.textContent = 'الأجواء خالية من الثلوج';
     }
 
     const cardHum = document.getElementById('cardHumidity');
     const valHum = document.getElementById('valHumidity');
     const subHum = document.getElementById('subHumidity');
     valHum.textContent = `${hum}%`;
-    if (hum <= 60) {
-      cardHum.style.borderColor = '#38bdf8';
-      valHum.style.color = '#38bdf8';
-      subHum.textContent = 'رطوبة مريحة';
-    } else {
-      cardHum.style.borderColor = '#f59e0b';
-      valHum.style.color = '#f59e0b';
-      subHum.textContent = 'رطوبة مرتفعة / ندى';
-    }
+    if (hum <= 60) { cardHum.style.borderColor = '#a78bfa'; valHum.style.color = '#a78bfa'; subHum.textContent = 'رطوبة مريحة'; }
+    else { cardHum.style.borderColor = '#f59e0b'; valHum.style.color = '#f59e0b'; subHum.textContent = 'رطوبة مرتفعة / ندى'; }
 
     const cardClouds = document.getElementById('cardClouds');
     const valClouds = document.getElementById('valClouds');
     const subClouds = document.getElementById('subClouds');
     valClouds.textContent = `${clouds}%`;
-    if (clouds < 20) {
-      cardClouds.style.borderColor = '#38bdf8';
-      valClouds.style.color = '#38bdf8';
-      subClouds.textContent = 'سماء صافية';
-    } else if (clouds <= 65) {
-      cardClouds.style.borderColor = '#10b981';
-      valClouds.style.color = '#10b981';
-      subClouds.textContent = 'غائم جزئياً (جو خيالي)';
-    } else {
-      cardClouds.style.borderColor = '#f59e0b';
-      valClouds.style.color = '#f59e0b';
-      subClouds.textContent = 'غائم كلياً';
-    }
+    if (clouds < 20) { cardClouds.style.borderColor = '#38bdf8'; valClouds.style.color = '#38bdf8'; subClouds.textContent = 'سماء صافية'; }
+    else if (clouds <= 65) { cardClouds.style.borderColor = '#10b981'; valClouds.style.color = '#10b981'; subClouds.textContent = 'غائم جزئياً (جو خيالي)'; }
+    else { cardClouds.style.borderColor = '#f59e0b'; valClouds.style.color = '#f59e0b'; subClouds.textContent = 'غائم كلياً'; }
 
     const radarBadge = document.getElementById('radarLayerBadge');
-    if (snowCm > 0 || isSnowCode) {
-      radarBadge.textContent = 'طبقة الرياح والثلوج ❄️';
-    } else if (rainMm > 0 || rainProb >= 40) {
-      radarBadge.textContent = `طبقة الرياح والأمطار (${rainProb}%) 🌧️`;
-    } else {
-      radarBadge.textContent = 'طبقة الرياح والسحب الحية';
-    }
+    if (snowCm > 0 || isSnowCode) radarBadge.textContent = 'طبقة الرياح والثلوج ❄️';
+    else if (rainMm > 0 || rainProb >= 40) radarBadge.textContent = `طبقة الرياح والأمطار (${rainProb}%) 🌧️`;
+    else radarBadge.textContent = 'طبقة الرياح والسحب الحية';
 
     const vCard = document.getElementById('verdictCard');
     const vBadge = document.getElementById('verdictBadge');
     const vDesc = document.getElementById('verdictDesc');
 
     if (snowCm > 0 || isSnowCode) {
-      vCard.style.borderColor = '#38bdf8';
-      vBadge.style.background = 'rgba(56, 189, 248, 0.2)';
-      vBadge.style.color = '#38bdf8';
+      vCard.style.borderColor = '#38bdf8'; vBadge.style.background = 'rgba(56, 189, 248, 0.2)'; vBadge.style.color = '#38bdf8';
       vBadge.textContent = '❄️ أجواء ثلجية';
       vDesc.textContent = `يوجد تساقط ثلوج (${snowCm} سم) وحرارة ${temp}°C في موقعك الحالي؛ يحتاج تجهيز شتوي ثقيل.`;
     } else if (rainInfo.level === 'heavy' || wind > 28 || temp > 35 || temp < 4) {
-      vCard.style.borderColor = '#ef4444';
-      vBadge.style.background = 'rgba(239, 68, 68, 0.2)';
-      vBadge.style.color = '#ef4444';
+      vCard.style.borderColor = '#ef4444'; vBadge.style.background = 'rgba(239, 68, 68, 0.2)'; vBadge.style.color = '#ef4444';
       vBadge.textContent = '❌ ما ينفع للكشتة';
-      if (rainInfo.level === 'heavy') {
-        vDesc.textContent = `تحذير: ${rainInfo.label} (${rainMm} ملم، نسبة ${rainProb}%)؛ ابتعد عن بطون الأودية والشعاب.`;
-      } else if (wind > 28) {
-        vDesc.textContent = `الرياح ${dirText} قوية (${wind} كم/س) وتسبب غبار وتؤثر على شبة النار والطبخ.`;
-      } else if (temp > 35) {
-        vDesc.textContent = `درجة الحرارة مرتفعة (${temp}°C)، يفضل تأجيل الطلعة لما بعد العصر أو الليل.`;
-      } else {
-        vDesc.textContent = `برد قارس (${temp}°C)، يحتاج خيمة مبطنة وتجهيز شتوي ثقيل.`;
-      }
+      vDesc.textContent = rainInfo.level === 'heavy'
+        ? `تحذير: ${rainInfo.label} (${rainMm} ملم، نسبة ${rainProb}%)؛ ابتعد عن بطون الأودية والشعاب.`
+        : (wind > 28 ? `الرياح ${dirText} قوية (${wind} كم/س) وتسبب غبار وتؤثر على شبة النار والطبخ.`
+        : (temp > 35 ? `درجة الحرارة مرتفعة (${temp}°C)، يفضل تأجيل الطلعة لما بعد العصر أو الليل.` : `برد قارس (${temp}°C)، يحتاج خيمة مبطنة وتجهيز شتوي ثقيل.`));
     } else if (rainInfo.level === 'moderate' || rainInfo.level === 'light' || wind > 18 || temp > 29 || temp < 9) {
-      vCard.style.borderColor = '#f59e0b';
-      vBadge.style.background = 'rgba(245, 158, 11, 0.2)';
-      vBadge.style.color = '#f59e0b';
+      vCard.style.borderColor = '#f59e0b'; vBadge.style.background = 'rgba(245, 158, 11, 0.2)'; vBadge.style.color = '#f59e0b';
       vBadge.textContent = '⚠️ ينفع مع الانتباه';
-      if (rainInfo.level === 'moderate' || rainInfo.level === 'light') {
-        vDesc.textContent = `توجد ${rainInfo.label} (نسبة ${rainProb}%${rainMm > 0 ? '، شدة ' + rainMm + ' ملم' : ''})؛ جهز الرواق وابتعد عن مجاري السيول.`;
-      } else {
-        vDesc.textContent = `الأجواء مقبولة (${temp}°C)، لكن الرياح ${dirText} بسرعة ${wind} كم/س؛ يُنصح باختيار مكان ذرا عن الهواء.`;
-      }
+      vDesc.textContent = (rainInfo.level === 'moderate' || rainInfo.level === 'light')
+        ? `توجد ${rainInfo.label} (نسبة ${rainProb}%${rainMm > 0 ? '، شدة ' + rainMm + ' ملم' : ''})؛ جهز الرواق وابتعد عن مجاري السيول.`
+        : `الأجواء مقبولة (${temp}°C)، لكن الرياح ${dirText} بسرعة ${wind} كم/س؛ يُنصح باختيار مكان ذرا عن الهواء.`;
     } else {
-      vCard.style.borderColor = '#10b981';
-      vBadge.style.background = 'rgba(16, 185, 129, 0.2)';
-      vBadge.style.color = '#10b981';
+      vCard.style.borderColor = '#10b981'; vBadge.style.background = 'rgba(16, 185, 129, 0.2)'; vBadge.style.color = '#10b981';
       vBadge.textContent = '✅ ينفع ونص! جو كشتة';
       vDesc.textContent = `أجواء مثالية في موقعك: حرارة ${temp}°C، رياح ${dirText} خفيفة (${wind} كم/س)، ولا توجد أمطار.`;
     }
   }
+
+  chartTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      chartTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      chartMode = tab.dataset.mode;
+      drawHistoryChart();
+    });
+  });
 
   dateInput.addEventListener('change', renderSelectedWeather);
   hourSelect.addEventListener('change', renderSelectedWeather);
@@ -791,42 +1016,19 @@
 
   const canvas = document.getElementById('windyCanvas');
   const ctx = canvas.getContext('2d');
-  let particles = [];
-  let cloudsBlobs = [];
-  let precipDrops = [];
+  let particles = [], cloudsBlobs = [], precipDrops = [];
 
   function resizeCanvas() {
     canvas.width = canvas.offsetWidth;
     canvas.height = canvas.offsetHeight;
     initParticles();
+    drawHistoryChart();
   }
 
   function initParticles() {
-    particles = [];
-    for (let i = 0; i < 75; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        speedOffset: 0.7 + Math.random() * 0.6
-      });
-    }
-    cloudsBlobs = [];
-    for (let j = 0; j < 7; j++) {
-      cloudsBlobs.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: 40 + Math.random() * 50
-      });
-    }
-    precipDrops = [];
-    for (let k = 0; k < 65; k++) {
-      precipDrops.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        speed: 3 + Math.random() * 4,
-        r: 1.5 + Math.random() * 2
-      });
-    }
+    particles = Array.from({ length: 75 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, speedOffset: 0.7 + Math.random() * 0.6 }));
+    cloudsBlobs = Array.from({ length: 7 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: 40 + Math.random() * 50 }));
+    precipDrops = Array.from({ length: 65 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, speed: 3 + Math.random() * 4, r: 1.5 + Math.random() * 2 }));
   }
 
   function getWindColor(speed) {
@@ -842,12 +1044,8 @@
 
     ctx.strokeStyle = 'rgba(36, 51, 84, 0.25)';
     ctx.lineWidth = 1;
-    for (let gx = 0; gx < canvas.width; gx += 40) {
-      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
-    }
-    for (let gy = 0; gy < canvas.height; gy += 40) {
-      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
-    }
+    for (let gx = 0; gx < canvas.width; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke(); }
+    for (let gy = 0; gy < canvas.height; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke(); }
 
     const rad = ((currentWindDir + 90) * Math.PI) / 180;
     const speedFactor = Math.max(0.6, currentWindSpeed / 8);
@@ -857,41 +1055,24 @@
     if (currentCloudCover > 10) {
       const alpha = Math.min(0.28, (currentCloudCover / 100) * 0.32);
       cloudsBlobs.forEach(c => {
-        c.x += vx * 0.25;
-        c.y += vy * 0.25;
-        if (c.x > canvas.width + c.r) c.x = -c.r;
-        if (c.x < -c.r) c.x = canvas.width + c.r;
-        if (c.y > canvas.height + c.r) c.y = -c.r;
-        if (c.y < -c.r) c.y = canvas.height + c.r;
-
+        c.x += vx * 0.25; c.y += vy * 0.25;
+        if (c.x > canvas.width + c.r) c.x = -c.r; if (c.x < -c.r) c.x = canvas.width + c.r;
+        if (c.y > canvas.height + c.r) c.y = -c.r; if (c.y < -c.r) c.y = canvas.height + c.r;
         const grad = ctx.createRadialGradient(c.x, c.y, 5, c.x, c.y, c.r);
         grad.addColorStop(0, `rgba(203, 213, 225, ${alpha})`);
         grad.addColorStop(1, 'rgba(203, 213, 225, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
       });
     }
 
     ctx.strokeStyle = getWindColor(currentWindSpeed);
-    ctx.lineWidth = 1.5;
-    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.5; ctx.lineCap = 'round';
     particles.forEach(p => {
-      const prevX = p.x;
-      const prevY = p.y;
-      p.x += vx * p.speedOffset;
-      p.y += vy * p.speedOffset;
-
-      ctx.beginPath();
-      ctx.moveTo(prevX, prevY);
-      ctx.lineTo(p.x, p.y);
-      ctx.stroke();
-
-      if (p.x > canvas.width) p.x = 0;
-      if (p.x < 0) p.x = canvas.width;
-      if (p.y > canvas.height) p.y = 0;
-      if (p.y < 0) p.y = canvas.height;
+      const prevX = p.x, prevY = p.y;
+      p.x += vx * p.speedOffset; p.y += vy * p.speedOffset;
+      ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(p.x, p.y); ctx.stroke();
+      if (p.x > canvas.width) p.x = 0; if (p.x < 0) p.x = canvas.width;
+      if (p.y > canvas.height) p.y = 0; if (p.y < 0) p.y = canvas.height;
     });
 
     if (currentSnowCm > 0) {
@@ -899,15 +1080,10 @@
       ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
       for (let i = 0; i < activeFlakes; i++) {
         const s = precipDrops[i];
-        s.x += vx * 0.4 + Math.sin(s.y * 0.04) * 0.5;
-        s.y += 1.2 + (s.r * 0.3);
+        s.x += vx * 0.4 + Math.sin(s.y * 0.04) * 0.5; s.y += 1.2 + (s.r * 0.3);
         if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
-        if (s.x > canvas.width) s.x = 0;
-        if (s.x < 0) s.x = canvas.width;
-
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (s.x > canvas.width) s.x = 0; if (s.x < 0) s.x = canvas.width;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
       }
     } else if (currentRainMm > 0 || currentRainProb >= 40) {
       const intensityScale = currentRainMm >= 7.5 ? 65 : (currentRainMm >= 2 ? 42 : 22);
@@ -915,19 +1091,11 @@
       ctx.lineWidth = 1.3;
       for (let i = 0; i < intensityScale; i++) {
         const d = precipDrops[i];
-        const prevX = d.x;
-        const prevY = d.y;
-        d.x += vx * 0.6;
-        d.y += d.speed + (currentRainMm * 0.4);
-
-        ctx.beginPath();
-        ctx.moveTo(prevX, prevY);
-        ctx.lineTo(d.x, d.y);
-        ctx.stroke();
-
+        const prevX = d.x, prevY = d.y;
+        d.x += vx * 0.6; d.y += d.speed + (currentRainMm * 0.4);
+        ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(d.x, d.y); ctx.stroke();
         if (d.y > canvas.height) { d.y = 0; d.x = Math.random() * canvas.width; }
-        if (d.x > canvas.width) d.x = 0;
-        if (d.x < 0) d.x = canvas.width;
+        if (d.x > canvas.width) d.x = 0; if (d.x < 0) d.x = canvas.width;
       }
     }
 
